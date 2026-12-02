@@ -99,7 +99,9 @@ pub(crate) fn acquire_region(
 }
 
 /// Acquires a device ID and associates a registration name with it.
-pub(crate) fn acquire_device_id(
+///
+/// The ID remains reserved until the returned owner is dropped.
+pub fn acquire_device_id(
     major: MajorId,
     minor: MinorId,
     name: &str,
@@ -162,7 +164,7 @@ fn reserve_region(major: MajorId, minors: Range<u32>, name: &str) -> Result<()> 
 /// An owned character device number interval.
 ///
 /// Dropping the owner releases the number reservation.
-pub(crate) struct DeviceIdRegionOwner(Region);
+pub struct DeviceIdRegionOwner(Region);
 
 impl Drop for DeviceIdRegionOwner {
     fn drop(&mut self) {
