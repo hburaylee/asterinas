@@ -4,17 +4,18 @@ use alloc::format;
 use core::mem::ManuallyDrop;
 
 use aster_console::AnyConsoleDevice;
+use aster_device::common::SysStr;
 use device_id::{MajorId, MinorId};
 use ostd::mm::Infallible;
 use spin::Once;
 
-use super::{Tty, TtyDriver};
+use super::{Tty, TtyDriver, class};
 use crate::{
     device::{
         registry::char,
         tty::{file::TtyFile, termio::CTermios},
     },
-    fs::{devtmpfs::DevtmpfsNodeMeta, file::PerOpenFileOps},
+    fs::file::PerOpenFileOps,
     prelude::*,
 };
 
@@ -28,8 +29,8 @@ impl TtyDriver for HvcDriver {
     // Reference: <https://elixir.bootlin.com/linux/v6.17/source/Documentation/admin-guide/devices.txt#L2936>.
     const DEVICE_MAJOR_ID: u32 = 229;
 
-    fn devtmpfs_meta(&self, index: u32) -> Option<DevtmpfsNodeMeta> {
-        Some(DevtmpfsNodeMeta::new(format!("hvc{}", index)).unwrap())
+    fn devnode_name(&self, index: u32) -> Option<SysStr> {
+        Some(format!("hvc{}", index).into())
     }
 
     fn open(tty: Arc<Tty<Self>>) -> Result<Box<dyn PerOpenFileOps>> {
@@ -86,7 +87,7 @@ pub(super) fn init_in_first_process() -> Result<()> {
             MinorId::new(0),
             "hvc",
         )?);
-        char::register(hvc0.clone())?;
+        class::add_tty_device(hvc0.clone(), None)?;
 
         virtio_console.register_callback(Box::leak(Box::new(
             move |mut reader: VmReader<Infallible>| {

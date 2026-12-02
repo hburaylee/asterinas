@@ -16,6 +16,7 @@ use crate::{
         registry::char,
         tty::{
             Tty, TtyDriver,
+            class::add_tty_device,
             vt::{
                 MAX_CONSOLES, VtIndex,
                 c_types::{CVtState, ReleaseDisplayType},
@@ -87,7 +88,7 @@ impl VtManager {
             let vt_index = VtIndex::new((i + 1) as u8).unwrap();
             let driver = VtDriver::new(vt_index);
             let tty = Tty::new(vt_index.get() as u32, driver);
-            char::register(tty.clone())?;
+            add_tty_device(tty.clone(), None)?;
             Ok::<Arc<Tty<VtDriver>>, Error>(tty)
         })?;
 
