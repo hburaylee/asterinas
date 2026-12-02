@@ -18,6 +18,8 @@ TESTS ?= \
 	dup_test \
 	epoll_test \
 	eventfd_test \
+	exec_binary_test \
+	exec_test \
 	fallocate_test \
 	fcntl_test \
 	flock_test \
