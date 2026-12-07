@@ -399,6 +399,27 @@ FN_TEST(ftruncate_after_write_permission_removed)
 }
 END_TEST()
 
+FN_TEST(ftruncate_append_file)
+{
+	const char data[] = "hello";
+	struct stat st;
+	int fd;
+
+	fd = TEST_SUCC(open(FILENAME, O_WRONLY | O_TRUNC | O_APPEND));
+	TEST_RES(write(fd, data, sizeof(data) - 1),
+		 _ret == (ssize_t)(sizeof(data) - 1));
+
+	TEST_SUCC(ftruncate(fd, 0));
+	TEST_RES(fstat(fd, &st), _ret == 0 && st.st_size == 0);
+
+	TEST_RES(write(fd, data, sizeof(data) - 1),
+		 _ret == (ssize_t)(sizeof(data) - 1));
+	TEST_RES(fstat(fd, &st),
+		 _ret == 0 && st.st_size == (off_t)(sizeof(data) - 1));
+	TEST_SUCC(close(fd));
+}
+END_TEST()
+
 FN_SETUP(unlink)
 {
 	CHECK(unlink(FILENAME));
